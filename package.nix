@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   flutter335,
   makeDesktopItem,
   copyDesktopItems,
@@ -9,6 +10,16 @@
   fetchzip,
   alsa-lib,
   libpulseaudio,
+  lame,
+  libopus,
+  libvorbis,
+  opencore-amr,
+  shine,
+  soxr,
+  speex,
+  twolame,
+  vo-amrwbenc,
+  zlib,
 }: let
   versionLine =
     lib.findFirst
@@ -21,6 +32,20 @@
     url = "https://github.com/sk3llo/ffmpeg_kit_flutter/releases/download/8.1.2-audio/ffmpeg-kit-linux-x86_64-audio-8.1.2.tar.gz";
     hash = "sha256-AWlaqsCo3goEiYaDH2FQj59t5XnfMr4JhDq9pvBw+F4=";
   };
+
+  ffmpegKitRuntimeLibs = [
+    stdenv.cc.cc.lib
+    lame
+    libopus
+    libvorbis
+    opencore-amr
+    shine
+    soxr
+    speex
+    twolame
+    vo-amrwbenc
+    zlib
+  ];
 in
   flutter335.buildFlutterApplication {
     pname = "videre";
@@ -78,6 +103,10 @@ in
       })
     ];
 
+    patches = [
+      ./nix/linux-sembast-io.patch
+    ];
+
     # Flutter asset transformers run `dart run <pkg>`, which invokes `pub get`
     # and fails in the offline Nix sandbox. Strip the transformer declaration in
     # the sandbox copy of pubspec.yaml and run vector_graphics_compiler offline
@@ -99,12 +128,12 @@ in
     '';
 
     # ffmpeg_kit_flutter_new_audio dlopen()s libffmpegkit.so at runtime from
-    # the bundled lib/ directory.
+    # the bundled lib/ directory, which in turn needs its transitive codec libs.
     extraWrapProgramArgs = [
       "--prefix"
       "LD_LIBRARY_PATH"
       ":"
-      "${placeholder "out"}/app/videre/lib"
+      "${placeholder "out"}/app/videre/lib:${lib.makeLibraryPath ffmpegKitRuntimeLibs}"
     ];
 
     postInstall = ''

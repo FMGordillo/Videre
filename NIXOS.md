@@ -74,11 +74,11 @@ The package installs:
 ## Platform Notes
 
 - **Architecture:** `x86_64-linux` only (`ffmpeg_kit_flutter_new_audio` only publishes `x86_64` Linux prebuilt libraries).
-- **Upstream Linux runtime status:** Because this fork keeps all changes strictly additive and does not modify upstream Dart sources, Linux runtime inherits upstream's Android-focused plugins: `sqflite` (without `sqflite_common_ffi`) fails local storage initialization at startup (`StateError`), and `river_player` / `just_audio` do not yet ship Linux backends.
+- **Upstream Linux runtime status:** Because this fork keeps all changes strictly additive (no upstream source files modified in git), the Nix build applies `nix/linux-sembast-io.patch` in the build sandbox so local storage uses `sembast_io` on Linux instead of Android-only `sqflite`. Media playback plugins (`river_player`, `just_audio`) still do not ship Linux backends upstream.
 
 ## Syncing with Upstream
 
-Because all NixOS packaging files (`flake.nix`, `flake.lock`, `package.nix`, `NIXOS.md`, `nix/pubspec-lock.json`, `nix/package_graph.json`) are additive, merging upstream changes stays conflict-free:
+Because all NixOS packaging files (`flake.nix`, `flake.lock`, `package.nix`, `NIXOS.md`, `nix/pubspec-lock.json`, `nix/package_graph.json`, `nix/linux-sembast-io.patch`) are additive, merging upstream changes stays conflict-free:
 
 ```bash
 git remote add upstream https://github.com/DVBeckwitt/Videre.git
